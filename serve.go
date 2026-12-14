@@ -204,6 +204,12 @@ func serve(dir, addr string) error {
 				return
 			}
 		}
+		// A folder with its own index.html in static/, such as a hand-written
+		// page, is not part of the preview build.
+		if _, err := os.Stat(filepath.Join(p, "index.html")); err == nil {
+			static.ServeHTTP(w, r)
+			return
+		}
 		pages.ServeHTTP(w, r)
 	}))
 }
