@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -23,7 +24,7 @@ type Card struct {
 }
 
 var (
-	imgRe     = regexp.MustCompile(`(?m)^@img[ \t]+([^\s.]+)[ \t\r]*$`)
+	imgRe     = regexp.MustCompile(`(?m)^@img[ \t]+(\S+)[ \t\r]*$`)
 	headingRe = regexp.MustCompile(`(?m)^###[ \t]+.+$`)
 )
 
@@ -56,15 +57,34 @@ func (b *builder) fillFromPage(c *Card, urlPath string) {
 	if p == nil {
 		return
 	}
-	if m := imgRe.FindStringSubmatch(p.Raw); c.Image == "" && m != nil {
-		if _, err := os.Stat(filepath.Join(b.dir, "static", "img", m[1]+".webp")); err == nil {
-			c.Image = "/img/" + m[1] + ".webp"
-		}
-	}
+	c.Image = cmp.Or(c.Image, b.firstImage(p))
 	if h := headingRe.FindString(p.Raw); h != "" {
 		h = strings.TrimSpace(tagRe.ReplaceAllString(strings.TrimLeft(h, "# \t"), ""))
 		c.Title = fmt.Sprintf("%s | %s %s", h, p.Title, p.Date.Format("January 2006"))
 	}
+}
+
+// firstImage is the address of the first @img of a page, or "" when there is
+// none or the file is missing under static/.
+func (b *builder) firstImage(p *Page) string {
+	m := imgRe.FindStringSubmatch(p.Raw)
+	if m == nil {
+		return ""
+	}
+	src := m[1]
+	if isLink(src) && strings.Contains(src, "://") {
+		return src
+	}
+	if path.Ext(src) == "" {
+		src += ".webp"
+	}
+	if !strings.HasPrefix(src, "/") {
+		src = "/img/" + src
+	}
+	if _, err := os.Stat(filepath.Join(b.dir, "static", filepath.FromSlash(src))); err != nil {
+		return ""
+	}
+	return src
 }
 
 // Amazon is the data behind @amazon.

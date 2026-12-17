@@ -209,7 +209,7 @@ another with `layout:` in its front matter, as `content/search.md` and
 |---|---|
 | `.Site` | `Title`, `BaseURL`, `RSSLimit`, `Lang`, `Year`, `Menu`, `CSS`, `Integrity` (use the last two in `<link rel="stylesheet">`) |
 | `.Title` | page `<title>`, empty on the home page |
-| `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` |
+| `.Page` | the post: `Title`, `Date`, `Base` (file name), `URL`, `Content`, `Plain`, `Subtitle`, `Image` (front matter `image`, or the first `@img`) |
 | `.Prev`, `.Next` | older / newer post |
 | `.Pages` | posts on a list page, newest first |
 | `.Years` | on `archives`: each year with its 12 months (`Num`, `Key`, `Has`) |

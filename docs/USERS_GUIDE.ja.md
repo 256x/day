@@ -165,7 +165,7 @@ javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=
 |---|---|
 | `.Site` | `Title`、`BaseURL`、`RSSLimit`、`Lang`、`Year`、`Menu`、`CSS`、`Integrity`(後ろの2つは `<link rel="stylesheet">` に使う) |
 | `.Title` | ページの `<title>`。ホームでは空 |
-| `.Page` | 記事: `Title`、`Date`、`Base`(ファイル名)、`URL`、`Content`、`Plain`、`Subtitle`、`Image` |
+| `.Page` | 記事: `Title`、`Date`、`Base`(ファイル名)、`URL`、`Content`、`Plain`、`Subtitle`、`Image`(front matter の `image`、なければ最初の `@img`) |
 | `.Prev`、`.Next` | 古い記事 / 新しい記事 |
 | `.Pages` | 一覧ページの記事。新しい順 |
 | `.Years` | `archives` で、各年とその12か月(`Num`、`Key`、`Has`) |

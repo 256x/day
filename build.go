@@ -141,6 +141,11 @@ func (b *builder) renderPage(p *Page) error {
 	p.Content = template.HTML(c)
 	p.Plain = plain(c)
 	p.Subtitle = subtitle(c)
+	// Without an image of its own, a post is represented by its first @img
+	// (hoge posts show .Image next to the text, so they are left alone).
+	if p.Image == "" && !p.IsHoge() {
+		p.Image = b.firstImage(p)
+	}
 	return nil
 }
 
