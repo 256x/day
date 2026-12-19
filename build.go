@@ -74,6 +74,7 @@ func (b *builder) funcs() template.FuncMap {
 		"version": version, // the generator's release, for a badge
 		"webcard": b.webcard,
 		"amzcard": amzcard,
+		"favicon": func(host string) string { return faviconPath(b.dir, host) },
 		"tweet":   func(s *Shortcode) Tweet { return b.tweets.lookup(s.Get("url")) },
 		"hoge": func(num string) *Page {
 			n, _ := strconv.Atoi(num)

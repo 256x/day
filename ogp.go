@@ -264,7 +264,12 @@ func fetchAll(dir string) error {
 		})
 	}
 	wg.Wait()
+	icons := c.faviconHosts(conf.BaseURL, pages)
+	nIcons := c.fetchFavicons(icons)
 	fmt.Printf("fetched %d, cached %d\n", len(todo), len(c.entries))
+	if len(icons) > 0 {
+		fmt.Printf("favicons: tried %d, saved %d\n", len(icons), nIcons)
+	}
 	if len(posts) > 0 || len(t.entries) > 0 {
 		fmt.Printf("posts: fetched %d, cached %d\n", len(posts), len(t.entries))
 	}

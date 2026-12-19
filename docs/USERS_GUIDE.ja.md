@@ -133,6 +133,8 @@ day fetch        # 新しい URL を data/ogp.json に追加
 
 `@twitter` と `@x` は、ウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`day fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
 
+`day fetch` は、カードのサイトのアイコンも `static/favicons/<ホスト>.<拡張子>` に保存する。ページが他のサイトにアイコンを取りに行くことはない。テンプレート関数 `favicon` は、ホストを受け取ってアイコンの URL を返す。見つからなければ空文字列。`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`。フォルダごとコミットする。
+
 ### 自分の@記法を作る
 
 `templates/shortcodes/hello.html` を作る。

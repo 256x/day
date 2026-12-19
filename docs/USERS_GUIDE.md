@@ -174,6 +174,11 @@ and cached in `data/tweets.json` by `day fetch`. Images, counts and replies are
 not included. When `.Text` is empty, the post could not be read, and a template
 can fall back to the widget.
 
+`day fetch` also saves each card's site icon as `static/favicons/<host>.<ext>`,
+so pages never ask another site for it. The `favicon` template function takes a
+host and returns the icon's URL, or an empty string when none was found:
+`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`. Commit the folder.
+
 ### Your own directives
 
 Create `templates/shortcodes/hello.html`:

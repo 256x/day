@@ -24,3 +24,31 @@ func TestIsTweetURL(t *testing.T) {
 		}
 	}
 }
+
+func TestFaviconCandidates(t *testing.T) {
+	body := `<link rel="apple-touch-icon" href="/t.png"><link rel="stylesheet" href="/s.css"><link rel="shortcut icon" href="img/f.png"><link href='//cdn.example.org/i.ico' rel='icon'>`
+	got := faviconCandidates("https://example.com/", body)
+	want := []string{"https://example.com/img/f.png", "https://cdn.example.org/i.ico", "https://example.com/favicon.ico", "https://example.com/t.png"}
+	if len(got) != len(want) {
+		t.Fatalf("got %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("%d: got %s, want %s", i, got[i], want[i])
+		}
+	}
+}
+
+func TestFaviconExt(t *testing.T) {
+	png := []byte("\x89PNG\r\n\x1a\n0000")
+	ico := []byte("\x00\x00\x01\x00\x01\x00\x10\x10")
+	if faviconExt(png, "") != ".png" || faviconExt(ico, "") != ".ico" {
+		t.Error("png or ico not recognised")
+	}
+	if faviconExt([]byte("<html>no</html>"), "text/html") != "" {
+		t.Error("html accepted")
+	}
+	if faviconExt([]byte(`<svg xmlns="x"></svg>`), "image/svg+xml") != ".svg" {
+		t.Error("svg not recognised")
+	}
+}
