@@ -167,6 +167,13 @@ Commit `data/ogp.json`. Cached cards are used as they are, with no network.
 To keep a URL from ever being fetched, put `"https://…": {}` in the file.
 Links to your own site (`base_url`) are read from the local posts.
 
+`@twitter` and `@x` can show a post without the widget script. The `tweet`
+template function returns the name, handle, text, date and link of the post
+(`.Name`, `.Handle`, `.Text`, `.Date`, `.Link`), read from X's oEmbed service
+and cached in `data/tweets.json` by `day fetch`. Images, counts and replies are
+not included. When `.Text` is empty, the post could not be read, and a template
+can fall back to the widget.
+
 ### Your own directives
 
 Create `templates/shortcodes/hello.html`:
@@ -219,7 +226,7 @@ another with `layout:` in its front matter, as `content/search.md` and
 **Functions**: `abs` (root-relative URL to absolute), `truncate N s`, `base`,
 `dir`, `linkify`, `num`, `srcattr` (an `src` attribute that keeps non-ASCII
 URLs readable), `version` (the generator's release, such as `v0.3.1`, or `dev`
-for a build from source), and `webcard` for link cards.
+for a build from source), `webcard` for link cards, and `tweet` for `@twitter` and `@x`.
 
 The starter templates are the shortest working example.
 

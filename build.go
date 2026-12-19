@@ -66,6 +66,7 @@ type builder struct {
 	layouts    map[string]*template.Template
 	shortcodes *template.Template
 	ogp        *ogpCache
+	tweets     *tweetCache
 }
 
 func (b *builder) funcs() template.FuncMap {
@@ -73,6 +74,7 @@ func (b *builder) funcs() template.FuncMap {
 		"version": version, // the generator's release, for a badge
 		"webcard": b.webcard,
 		"amzcard": amzcard,
+		"tweet":   func(s *Shortcode) Tweet { return b.tweets.lookup(s.Get("url")) },
 		"hoge": func(num string) *Page {
 			n, _ := strconv.Atoi(num)
 			if n >= 1 && n <= len(b.hoges) {
@@ -265,6 +267,9 @@ func newBuilder(dir, out string, memo *fetchMemo) (*builder, error) {
 		b.site.Latest = b.hoges[n-1]
 	}
 	if b.ogp, err = loadOGP(dir, memo); err != nil {
+		return nil, err
+	}
+	if b.tweets, err = loadTweets(b.ogp, memo); err != nil {
 		return nil, err
 	}
 	return b, b.loadTemplates()

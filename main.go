@@ -12,7 +12,7 @@ const usage = `usage: day <init|build|serve|fetch|version> [-C dir] [-o out] [-a
   init   create a new site in the given directory: init [dir]
   build  generate the site
   serve  preview locally, rebuilding on change
-  fetch  fill data/ogp.json for webcard URLs that are not cached yet
+  fetch  fill data/ogp.json and data/tweets.json for URLs that are not cached yet
   version  print the version`
 
 func main() {

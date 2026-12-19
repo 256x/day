@@ -28,7 +28,7 @@ type OGP struct {
 
 // fetchMemo remembers URLs fetched by this process but absent from the cache
 // file, so that each is requested once.
-type fetchMemo struct{ m sync.Map } // URL -> func() OGP
+type fetchMemo struct{ m, t sync.Map } // URL -> func() OGP, URL -> func() Tweet
 
 func newFetchMemo() *fetchMemo { return &fetchMemo{} }
 
@@ -251,7 +251,25 @@ func fetchAll(dir string) error {
 			c.store(u)
 		})
 	}
+	t, err := loadTweets(c, newFetchMemo())
+	if err != nil {
+		return err
+	}
+	posts := t.uncached(pages)
+	for u := range posts {
+		sem <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-sem }()
+			t.store(u)
+		})
+	}
 	wg.Wait()
 	fmt.Printf("fetched %d, cached %d\n", len(todo), len(c.entries))
+	if len(posts) > 0 || len(t.entries) > 0 {
+		fmt.Printf("posts: fetched %d, cached %d\n", len(posts), len(t.entries))
+	}
+	if err := t.save(); err != nil {
+		return err
+	}
 	return c.save()
 }

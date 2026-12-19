@@ -131,6 +131,8 @@ day fetch        # 新しい URL を data/ogp.json に追加
 
 `data/ogp.json` はコミットしておく。キャッシュ済みのカードは、ネットワーク無しでそのまま使われる。取得したくない URL は、このファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクは、ローカルの記事から取得する。
 
+`@twitter` と `@x` は、ウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`day fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
+
 ### 自分の@記法を作る
 
 `templates/shortcodes/hello.html` を作る。
@@ -172,7 +174,7 @@ javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=
 | `.Same` | 別の年の、同じ月日の記事 |
 | `.Older`、`.Newer` | 月ごとの一覧で、前の月 / 次の月のアドレス |
 
-**関数**: `abs`(ルート相対 URL を絶対 URL に)、`truncate N s`、`base`、`dir`、`linkify`、`num`、`srcattr`(非 ASCII の URL を読める形のまま保つ `src` 属性)、`version`(ジェネレータのリリース。`v0.3.1` など。ソースからのビルドなら `dev`)、リンクカード用の `webcard`。
+**関数**: `abs`(ルート相対 URL を絶対 URL に)、`truncate N s`、`base`、`dir`、`linkify`、`num`、`srcattr`(非 ASCII の URL を読める形のまま保つ `src` 属性)、`version`(ジェネレータのリリース。`v0.3.1` など。ソースからのビルドなら `dev`)、リンクカード用の `webcard`、`@twitter` と `@x` 用の `tweet`。
 
 雛形のテンプレートが、いちばん短い動く例。
 
