@@ -42,11 +42,11 @@ organize never.
 ## Start
 
 ```
-go install github.com/256x/day@latest
-day init mysite
+go install github.com/256x/day/cmd/literalday@latest
+literalday init mysite
 cd mysite
-day serve          # http://localhost:1313/, rebuilds and reloads on change
-day build          # writes public/
+literalday serve          # http://localhost:1313/, rebuilds and reloads on change
+literalday build          # writes public/
 ```
 
 Open the preview as `localhost`, not `127.0.0.1`: YouTube refuses to play embedded

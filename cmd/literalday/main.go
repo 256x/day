@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-const usage = `usage: day <init|build|serve|fetch|version> [-C dir] [-o out] [-addr host:port]
+const usage = `usage: literalday <init|build|serve|fetch|version> [-C dir] [-o out] [-addr host:port]
   init   create a new site in the given directory: init [dir]
   build  generate the site
   serve  preview locally, rebuilding on change
@@ -40,7 +40,7 @@ func main() {
 	case "version":
 		fmt.Println("Literal Day", version())
 	case "init":
-		// The directory may be given as an argument: day init mysite
+		// The directory may be given as an argument: literalday init mysite
 		target := *dir
 		if fl.NArg() > 0 {
 			target = fl.Arg(0)
@@ -56,7 +56,7 @@ func main() {
 		err = fmt.Errorf("unknown command %q\n%s", cmd, usage)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "day:", err)
+		fmt.Fprintln(os.Stderr, "literalday:", err)
 		os.Exit(1)
 	}
 }

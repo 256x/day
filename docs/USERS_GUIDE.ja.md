@@ -6,11 +6,11 @@
 
 ## 公開する
 
-`day build` の結果は `public/` の中の普通のファイルで、サーバーも実行環境も要らない。公開の方法は2つある。
+`literalday build` の結果は `public/` の中の普通のファイルで、サーバーも実行環境も要らない。公開の方法は2つある。
 
 **手元でビルドして、フォルダをアップロードする。**
 
-自分のマシンで `day build` を実行し、`public/` を静的ファイルを配信できる場所にコピーする。自前サーバーへの `rsync`、GitHub Pages のブランチ、Netlify のドラッグ&ドロップ、Cloudflare Pages の直接アップロード、S3 のバケットなど。ホスト側に必要なのはファイルだけ。
+自分のマシンで `literalday build` を実行し、`public/` を静的ファイルを配信できる場所にコピーする。自前サーバーへの `rsync`、GitHub Pages のブランチ、Netlify のドラッグ&ドロップ、Cloudflare Pages の直接アップロード、S3 のバケットなど。ホスト側に必要なのはファイルだけ。
 
 **ホストにビルドさせる。**
 
@@ -22,16 +22,16 @@
 
 ```
 go mod init github.com/you/site
-go get -tool github.com/256x/day@latest
+go get -tool github.com/256x/day/cmd/literalday@latest
 ```
 
 そうすれば、ビルドコマンドは常に同じになる。
 
 ```
-go tool day build
+go tool literalday build
 ```
 
-出力ディレクトリは `public`。更新するときは、`go get -tool` の行をもう一度実行する。`go tool day version` で、使っているリリースが分かる。
+出力ディレクトリは `public`。更新するときは、`go get -tool` の行をもう一度実行する。`go tool literalday version` で、使っているリリースが分かる。
 
 ホストには Go が必要。`go.mod` の `tool` 行は Go 1.24 からの機能で、Literal Day 自体も Go 1.26 を必要とする(依存ライブラリの1つが要求するため)。そのため `go get -tool` を実行すると、サイトの `go` 行もその版に上がる。古い Go でも必要なツールチェーンは自動で取得されるが、ホストでは版を指定するほうが簡単。Cloudflare Pages なら、環境変数 `GO_VERSION` を設定する(たとえば `1.26.0` 以上)。ほかのホストにも同様の設定がある。
 
@@ -126,14 +126,14 @@ icon = "fa-regular fa-calendar"   # 省略可
 キャッシュに無いページは、ビルド中に取得する。ビルドのたびにネットワークへ接続したくなければ、一度キャッシュしておく。
 
 ```
-day fetch        # 新しい URL を data/ogp.json に追加
+literalday fetch        # 新しい URL を data/ogp.json に追加
 ```
 
 `data/ogp.json` はコミットしておく。キャッシュ済みのカードは、ネットワーク無しでそのまま使われる。取得したくない URL は、このファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクは、ローカルの記事から取得する。
 
-`@twitter` と `@x` は、ウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`day fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
+`@twitter` と `@x` は、ウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`literalday fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
 
-`day fetch` は、カードのサイトのアイコンも `static/favicons/<ホスト>.<拡張子>` に保存する。ページが他のサイトにアイコンを取りに行くことはない。テンプレート関数 `favicon` は、ホストを受け取ってアイコンの URL を返す。見つからなければ空文字列。`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`。フォルダごとコミットする。
+`literalday fetch` は、カードのサイトのアイコンも `static/favicons/<ホスト>.<拡張子>` に保存する。ページが他のサイトにアイコンを取りに行くことはない。テンプレート関数 `favicon` は、ホストを受け取ってアイコンの URL を返す。見つからなければ空文字列。`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`。フォルダごとコミットする。
 
 ### 自分の@記法を作る
 

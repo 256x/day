@@ -6,10 +6,10 @@ English | [日本語](USERS_GUIDE.ja.md)
 
 ## Publish
 
-The result of `day build` is plain files in `public/`: no server and
+The result of `literalday build` is plain files in `public/`: no server and
 no runtime. Two ways to put them online.
 
-**Build here, upload the folder.** Run `day build` on your own machine
+**Build here, upload the folder.** Run `literalday build` on your own machine
 and copy `public/` to whatever serves static files: `rsync` to your own server,
 a GitHub Pages branch, Netlify's drag and drop, Cloudflare Pages' direct upload,
 an S3 bucket. The host needs nothing but the files.
@@ -27,17 +27,17 @@ site repository, once:
 
 ```
 go mod init github.com/you/site
-go get -tool github.com/256x/day@latest
+go get -tool github.com/256x/day/cmd/literalday@latest
 ```
 
 Then the build command is always the same:
 
 ```
-go tool day build
+go tool literalday build
 ```
 
 with output directory `public`. Run the `go get -tool` line again to upgrade.
-`go tool day version` prints which release you are running.
+`go tool literalday version` prints which release you are running.
 
 The host needs Go. The `tool` line in `go.mod` is from Go 1.24, and
 Literal Day itself needs Go 1.26 (one of its libraries does), so `go get -tool`
@@ -160,7 +160,7 @@ Pages are fetched while building when they are not cached. To avoid network
 access on every build, cache them once:
 
 ```
-day fetch        # adds new URLs to data/ogp.json
+literalday fetch        # adds new URLs to data/ogp.json
 ```
 
 Commit `data/ogp.json`. Cached cards are used as they are, with no network.
@@ -170,11 +170,11 @@ Links to your own site (`base_url`) are read from the local posts.
 `@twitter` and `@x` can show a post without the widget script. The `tweet`
 template function returns the name, handle, text, date and link of the post
 (`.Name`, `.Handle`, `.Text`, `.Date`, `.Link`), read from X's oEmbed service
-and cached in `data/tweets.json` by `day fetch`. Images, counts and replies are
+and cached in `data/tweets.json` by `literalday fetch`. Images, counts and replies are
 not included. When `.Text` is empty, the post could not be read, and a template
 can fall back to the widget.
 
-`day fetch` also saves each card's site icon as `static/favicons/<host>.<ext>`,
+`literalday fetch` also saves each card's site icon as `static/favicons/<host>.<ext>`,
 so pages never ask another site for it. The `favicon` template function takes a
 host and returns the icon's URL, or an empty string when none was found:
 `{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`. Commit the folder.

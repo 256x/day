@@ -29,11 +29,11 @@
 ## はじめる
 
 ```
-go install github.com/256x/day@latest
-day init mysite
+go install github.com/256x/day/cmd/literalday@latest
+literalday init mysite
 cd mysite
-day serve          # http://localhost:1313/ 。変更すると再ビルドして画面も更新
-day build          # public/ に出力
+literalday serve          # http://localhost:1313/ 。変更すると再ビルドして画面も更新
+literalday build          # public/ に出力
 ```
 
 プレビューは `127.0.0.1` ではなく `localhost` で開くこと。アドレスが IP 番号のページでは、YouTube が埋め込み動画の再生を拒否する。

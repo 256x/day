@@ -12,7 +12,7 @@ import (
 	"sync"
 )
 
-// Favicons are saved under static/favicons/<host>.<ext> by day fetch, so a
+// Favicons are saved under static/favicons/<host>.<ext> by literalday fetch, so a
 // page never asks another site for them. A host whose icon could not be
 // found has no file, and a template shows nothing for it.
 
