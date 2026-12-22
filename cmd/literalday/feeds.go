@@ -17,17 +17,6 @@ func xmlText(s string) string {
 	return buf.String()
 }
 
-// section returns the pages of one section, newest first.
-func (b *builder) section(name string) []*Page {
-	var out []*Page
-	for _, p := range b.pages {
-		if p.Section == name {
-			out = append(out, p)
-		}
-	}
-	return out
-}
-
 func (b *builder) feeds() error {
 	for _, step := range []func() error{b.rss, b.searchIndex, b.sitemap} {
 		if err := step(); err != nil {

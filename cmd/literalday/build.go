@@ -65,8 +65,8 @@ type builder struct {
 	hoges      []*Page // oldest first
 	layouts    map[string]*template.Template
 	shortcodes *template.Template
-	ogp        *ogpCache
-	tweets     *tweetCache
+	ogp        *jsonCache[OGP]
+	tweets     *jsonCache[Tweet]
 }
 
 func (b *builder) funcs() template.FuncMap {
@@ -267,10 +267,11 @@ func newBuilder(dir, out string, memo *fetchMemo) (*builder, error) {
 	if n := len(b.hoges); n > 0 {
 		b.site.Latest = b.hoges[n-1]
 	}
-	if b.ogp, err = loadOGP(dir, memo); err != nil {
+	web := newFetcher(dir)
+	if b.ogp, err = newOGPCache(web, memo); err != nil {
 		return nil, err
 	}
-	if b.tweets, err = loadTweets(b.ogp, memo); err != nil {
+	if b.tweets, err = newTweetCache(web, memo); err != nil {
 		return nil, err
 	}
 	return b, b.loadTemplates()

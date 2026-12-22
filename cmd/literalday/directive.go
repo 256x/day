@@ -135,6 +135,16 @@ func directives(src string, fn func(name, args string) string) string {
 	return strings.Join(lines, "\n")
 }
 
+// eachDirective calls fn for every directive of every page.
+func eachDirective(pages []*Page, fn func(*Shortcode)) {
+	for _, p := range pages {
+		directives(p.Raw, func(name, args string) string {
+			fn(parseDirective(name, args, p))
+			return ""
+		})
+	}
+}
+
 // renderMarkdown expands directives around the markdown conversion so that
 // their HTML is never touched by the markdown parser.
 func renderMarkdown(p *Page, run func(*Shortcode) (string, error)) (string, error) {

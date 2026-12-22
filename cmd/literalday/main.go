@@ -1,4 +1,4 @@
-// Command day (Literal Day) is a small static site generator for a diary or any dated posts.
+// Command literalday (Literal Day) is a small static site generator for a diary or any dated posts.
 package main
 
 import (

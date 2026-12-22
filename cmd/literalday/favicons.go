@@ -92,10 +92,10 @@ func faviconExt(b []byte, ctype string) string {
 }
 
 // storeFavicon saves the icon of host; it reports whether one was found.
-func (c *ogpCache) storeFavicon(host string) bool {
+func (f *fetcher) storeFavicon(host string) bool {
 	root := "https://" + host + "/"
 	var cands []string
-	if page, _, err := c.get(root, 2<<20); err == nil {
+	if page, _, err := f.get(root, 2<<20); err == nil {
 		cands = faviconCandidates(root, string(page))
 	} else {
 		cands = faviconCandidates(root, "")
@@ -104,7 +104,7 @@ func (c *ogpCache) storeFavicon(host string) bool {
 		if !strings.HasPrefix(u, "https://") {
 			continue // mixed content
 		}
-		b, ctype, err := c.get(u, faviconLimit+1)
+		b, ctype, err := f.get(u, faviconLimit+1)
 		if err != nil || len(b) == 0 || len(b) > faviconLimit {
 			continue
 		}
@@ -112,7 +112,7 @@ func (c *ogpCache) storeFavicon(host string) bool {
 		if ext == "" {
 			continue
 		}
-		dir := filepath.Join(c.dir, "static", "favicons")
+		dir := filepath.Join(f.dir, "static", "favicons")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			fmt.Printf("failed favicon %s: %v\n", host, err)
 			return false
@@ -128,26 +128,23 @@ func (c *ogpCache) storeFavicon(host string) bool {
 
 // faviconHosts returns the hosts whose icons a site shows and that are not
 // saved yet: those of external cards, x.com for posts, amazon.co.jp for @amazon.
-func (c *ogpCache) faviconHosts(baseURL string, pages []*Page) []string {
+func (f *fetcher) faviconHosts(baseURL string, pages []*Page) []string {
 	set := map[string]bool{}
-	for _, p := range pages {
-		directives(p.Raw, func(name, args string) string {
-			switch name {
-			case "card":
-				if h := hostOf(parseDirective(name, args, p).Get("url")); h != "" && !isOwnHost(baseURL, h) {
-					set[h] = true
-				}
-			case "twitter", "x":
-				set["x.com"] = true
-			case "amazon":
-				set["amazon.co.jp"] = true
+	eachDirective(pages, func(s *Shortcode) {
+		switch s.Name {
+		case "card":
+			if h := hostOf(s.Get("url")); h != "" && !isOwnHost(baseURL, h) {
+				set[h] = true
 			}
-			return ""
-		})
-	}
+		case "twitter", "x":
+			set["x.com"] = true
+		case "amazon":
+			set["amazon.co.jp"] = true
+		}
+	})
 	var todo []string
 	for h := range set {
-		if faviconPath(c.dir, h) == "" {
+		if faviconPath(f.dir, h) == "" {
 			todo = append(todo, h)
 		}
 	}
@@ -156,15 +153,12 @@ func (c *ogpCache) faviconHosts(baseURL string, pages []*Page) []string {
 }
 
 // fetchFavicons saves the missing icons and reports how many were found.
-func (c *ogpCache) fetchFavicons(hosts []string) (found int) {
-	var wg sync.WaitGroup
+func (f *fetcher) fetchFavicons(hosts []string) (found int) {
 	var mu sync.Mutex
-	sem := make(chan struct{}, 8)
+	var jobs []func()
 	for _, h := range hosts {
-		sem <- struct{}{}
-		wg.Go(func() {
-			defer func() { <-sem }()
-			ok := c.storeFavicon(h)
+		jobs = append(jobs, func() {
+			ok := f.storeFavicon(h)
 			mu.Lock()
 			defer mu.Unlock()
 			if ok {
@@ -174,6 +168,6 @@ func (c *ogpCache) fetchFavicons(hosts []string) (found int) {
 			}
 		})
 	}
-	wg.Wait()
+	parallel(jobs)
 	return found
 }

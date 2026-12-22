@@ -45,12 +45,8 @@ func (b *builder) singles() error {
 	for i, p := range posts {
 		index[p] = i
 	}
-	var of []*Page
-	for _, p := range b.pages {
-		if p.Section != b.site.PostsDir {
-			continue
-		}
-		of = append(of, p)
+	of := b.section(b.site.PostsDir)
+	for _, p := range of {
 		v := View{Title: p.Title, Page: p}
 		if i, ok := index[p]; ok {
 			v.Same = sameDay(p, posts)
@@ -215,6 +211,17 @@ func (b *builder) hogePages() error {
 func capitalize(s string) string {
 	first, size := utf8.DecodeRuneInString(s)
 	return string(unicode.ToUpper(first)) + s[size:]
+}
+
+// section returns the pages of one section, newest first.
+func (b *builder) section(name string) []*Page {
+	var out []*Page
+	for _, p := range b.pages {
+		if p.Section == name {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // posts returns the posts without hoge, newest first.
