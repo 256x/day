@@ -266,6 +266,9 @@ inside short posts, because they are meant to be typed on a phone. The older
 names `.HogeNum`, `hoge` and `hoge_per_page` still work. Posting by email is
 described in [email-posting.md](email-posting.md).
 
+Anything that can add a Markdown file to that folder can post. If you want to
+post from a command line tool or an Android app, open an issue on GitHub.
+
 ## Features of the author's own site
 
 Not needed for an ordinary site, and left out of the starter. They are in the
