@@ -1,0 +1,14 @@
+{{/* Paste this block at the end of templates/base.html, then put
+     {{ template "postactions" .Page }} under a post in single.html. */}}
+{{ define "postactions" }}
+<div class="post-actions">
+  <button type="button" class="note-toggle" aria-expanded="false" aria-controls="post-note">note</button>
+  <button type="button" class="read-btn" data-endpoint="https://YOUR-READ-WORKER.workers.dev" data-slug="{{ .Base }}">read</button>
+</div>
+<form id="post-note" class="message-form" action="https://YOUR-MESSAGE-WORKER.workers.dev/" method="post" hidden>
+  <textarea name="message" rows="3" maxlength="1000" placeholder="Message" aria-label="Message" required></textarea>
+  <input type="text" name="url" class="message-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input type="hidden" name="page" value="{{ abs .URL }}">
+  <button type="submit">send</button>
+</form>
+{{ end }}

@@ -44,5 +44,6 @@ literalday build          # public/ に出力
 
 - [ユーザーズガイド](docs/USERS_GUIDE.ja.md): 公開、サイトの構成、カスタマイズ、@記法、テンプレート
 - [メールでの投稿](docs/email-posting.md)(英語)
+- [フォームキット](extras/forms/README.ja.md): 一言フォームと「読んだよ」ボタン(任意)
 
 MIT ライセンス。

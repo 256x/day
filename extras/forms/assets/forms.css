@@ -1,0 +1,44 @@
+/* Append to assets/css/style.css. */
+.post-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+}
+
+.read-btn,
+.note-toggle,
+.message-form button {
+    background: transparent;
+    border: 1.5px solid #ccc;
+    border-radius: 999px;
+    color: #777;
+    cursor: pointer;
+    font: 0.85rem sans-serif;
+    padding: 0.4rem 1.2rem;
+}
+
+.read-btn:disabled,
+.message-form button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.message-form {
+    margin: 1rem 0 2rem;
+    text-align: right;
+}
+
+.message-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+    resize: vertical;
+}
+
+.message-trap {
+    position: absolute;
+    left: -9999px;
+}

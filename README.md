@@ -59,5 +59,6 @@ It never overwrites files.
 
 - [Users guide](docs/USERS_GUIDE.md): publishing, site layout, customizing, `@` lines, templates
 - [Posting by email](docs/email-posting.md)
+- [Forms kit](extras/forms/README.md): message form and "read" button (optional)
 
 The generator is MIT licensed.
