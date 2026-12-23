@@ -49,11 +49,11 @@ func TestDirectives(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"img;/img/20200101_1.webp;;;;;",
-		"card;;https://x.test/?a=1;;;;say \"hi\"  |  <b>",
-		"card;;https://x.test/;https://x.test/i.png;;;T",
-		"spotify;;;;track;abc;",
-		"youtube;;;;;xyz;",
+		"img;/img/20200101_1.webp;20200101_1;;;;",
+		"card;https://x.test/?a=1;https://x.test/?a=1;;;;say \"hi\"  |  <b>",
+		"card;https://x.test/;https://x.test/;https://x.test/i.png;;;T",
+		"spotify;https://open.spotify.com/track/abc?si=1;https://open.spotify.com/track/abc?si=1;;track;abc;",
+		"youtube;https://youtu.be/xyz;https://youtu.be/xyz;;;xyz;",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("got\n%s", strings.Join(got, "\n"))

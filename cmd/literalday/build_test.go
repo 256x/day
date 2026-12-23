@@ -171,6 +171,19 @@ func TestMessageText(t *testing.T) {
 	}
 }
 
+// A site's own directive needs a template only.
+func TestCustomDirectiveArgs(t *testing.T) {
+	s := parseDirective("clip", "/a.mp4  loop  My  clip", nil)
+	for key, want := range map[string]string{"url": "/a.mp4", "src": "/a.mp4", "loop": "loop", "autoplay": "", "title": "loop  My  clip", "text": "/a.mp4  loop  My  clip"} {
+		if got := s.Get(key); got != want {
+			t.Errorf("%s = %q, want %q", key, got, want)
+		}
+	}
+	if got := s.Rest(2); got != "My  clip" {
+		t.Errorf("Rest(2) = %q", got)
+	}
+}
+
 func read(t *testing.T, path string) string {
 	t.Helper()
 	b, err := os.ReadFile(path)

@@ -18,6 +18,7 @@ var directiveRe = regexp.MustCompile(`^@([A-Za-z]\w*)(?:[ \t]+(.*?))?[ \t\r]*$`)
 type Shortcode struct {
 	Name  string
 	Page  *Page
+	args  string
 	named map[string]string
 	pos   []string
 }
@@ -40,41 +41,28 @@ func isLink(s string) bool {
 }
 
 // parseDirective turns the arguments of a directive into named parameters.
+// Every directive, a site's own included, gets:
+//
+//	url, src  the first word
+//	title     what follows the first word
+//	text      the whole line after the name
+//
+// and each later word as a parameter of its own name, for flags such as
+// "autoplay". The directives below read their arguments differently.
 // Titles are always last and run to the end of the line.
 func parseDirective(name, args string, page *Page) *Shortcode {
-	sc := &Shortcode{Name: name, Page: page, named: map[string]string{}, pos: strings.Fields(args)}
-	f := sc.pos
+	sc := &Shortcode{Name: name, Page: page, args: args, named: map[string]string{}, pos: strings.Fields(args)}
 	at := func(i int) string { return sc.Get(i) }
-	// rest returns what follows the first n fields, keeping its spacing.
-	rest := func(n int) string {
-		s := strings.TrimSpace(args)
-		for ; n > 0 && s != ""; n-- {
-			i := strings.IndexAny(s, " \t")
-			if i < 0 {
-				return ""
-			}
-			s = strings.TrimSpace(s[i:])
-		}
-		return s
+	for _, word := range sc.pos[min(1, len(sc.pos)):] {
+		sc.named[word] = word
 	}
+	sc.named["url"], sc.named["src"] = at(0), at(0)
+	sc.named["title"], sc.named["text"] = sc.Rest(1), sc.Rest(0)
 	switch name {
-	case "message": // [text]
-		sc.named["text"] = rest(0)
 	case "card", "amazon": // URL [image] title
-		sc.named["url"] = at(0)
+		delete(sc.named, "image")
 		if isLink(at(1)) {
-			sc.named["image"], sc.named["title"] = at(1), rest(2)
-		} else {
-			sc.named["title"] = rest(1)
-		}
-	case "mixi2": // URL title
-		sc.named["url"], sc.named["title"] = at(0), rest(1)
-	case "tiktok", "twitter", "x":
-		sc.named["url"] = at(0)
-	case "video": // src [autoplay] [loop]
-		sc.named["src"] = at(0)
-		for _, o := range f[min(1, len(f)):] {
-			sc.named[o] = o
+			sc.named["image"], sc.named["title"] = at(1), sc.Rest(2)
 		}
 	case "youtube": // ID or URL
 		sc.named["id"] = youtubeID(at(0))
@@ -90,6 +78,7 @@ func parseDirective(name, args string, page *Page) *Shortcode {
 		n := at(0)
 		ext := path.Ext(n)
 		sc.named["alt"] = strings.TrimSuffix(n, ext)
+		delete(sc.named, "border")
 		if ext == "" {
 			n, sc.named["border"] = n+".webp", "2"
 		}
@@ -99,6 +88,19 @@ func parseDirective(name, args string, page *Page) *Shortcode {
 		sc.named["src"] = n
 	}
 	return sc
+}
+
+// Rest returns what follows the first n words of the line, keeping its spacing.
+func (s *Shortcode) Rest(n int) string {
+	rest := strings.TrimSpace(s.args)
+	for ; n > 0 && rest != ""; n-- {
+		i := strings.IndexAny(rest, " \t")
+		if i < 0 {
+			return ""
+		}
+		rest = strings.TrimSpace(rest[i:])
+	}
+	return rest
 }
 
 func youtubeID(s string) string {

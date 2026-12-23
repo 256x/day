@@ -188,7 +188,10 @@ Create `templates/shortcodes/hello.html`:
 ```
 
 and write `@hello world` in a post. `.Get 0`, `.Get 1` … are the
-space-separated words after the name; `.Page` is the post being rendered.
+space-separated words after the name, and `.Rest 1` is the line after the
+first word. By name: `.Get "url"` (also `"src"`) is the first word, `"title"`
+what follows it, `"text"` the whole line, and a later word such as `loop` is
+a flag, `.Get "loop"`. `.Page` is the post being rendered.
 The starter's about page has one, `@ldbadge`: a badge that shows the version of
 Literal Day, with the `version` function.
 

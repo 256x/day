@@ -143,7 +143,7 @@ literalday fetch        # 新しい URL を data/ogp.json に追加
 <p>Hello, {{ .Get 0 }}!</p>
 ```
 
-記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、Literal Day の版を表示するバッジ)が入っている。
+記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Rest 1` は、最初の語より後ろの全部。名前でも取れる。`.Get "url"`(`"src"` も同じ)は最初の語、`"title"` はその後ろ、`"text"` は行全体。2語目以降の `loop` のような語は、`.Get "loop"` で有無が分かる。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、Literal Day の版を表示するバッジ)が入っている。
 
 ### ブックマークレット
 
