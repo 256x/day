@@ -18,7 +18,7 @@ import (
 // Page is one markdown file under content/.
 type Page struct {
 	Path    string // source file, relative to the site directory
-	Section string // directory under content/: the posts, "hoge", or "" (top level)
+	Section string // directory under content/: the posts, the short posts, or "" (top level)
 	Base    string // file name without .md
 	Title   string
 	Date    time.Time
@@ -32,12 +32,17 @@ type Page struct {
 	Content  template.HTML
 	Plain    string // tags stripped, entities kept
 	Subtitle string // text of the first h3
-	HogeNum  int
+	Num      int    // number of a short post, from the oldest
+	short    bool
 }
 
-// IsHoge reports whether the page is a hoge post: it lives in content/hoge/, or
-// it has the tag "hoge" (the older way).
-func (p *Page) IsHoge() bool { return p.Section == "hoge" || slices.Contains(p.Tags, "hoge") }
+// IsShort reports whether the page is a short post: it lives in the short
+// posts' directory, or has its name as a tag (the older way).
+func (p *Page) IsShort() bool { return p.short }
+
+// IsHoge and HogeNum are the older names of IsShort and Num, for templates.
+func (p *Page) IsHoge() bool { return p.short }
+func (p *Page) HogeNum() int { return p.Num }
 
 func splitFrontMatter(src string) (map[string]any, string, error) {
 	src = strings.TrimPrefix(src, "\ufeff")
@@ -144,7 +149,7 @@ func parsePage(section, base, src string) (*Page, bool, error) {
 }
 
 // loadPages reads every page, newest first. Section index files are skipped.
-func loadPages(dir string) ([]*Page, error) {
+func loadPages(dir, shortDir string) ([]*Page, error) {
 	root := filepath.Join(dir, "content")
 	var pages []*Page
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -174,7 +179,7 @@ func loadPages(dir string) ([]*Page, error) {
 		return nil
 	})
 	sortPages(pages)
-	numberHoge(pages)
+	numberShort(pages, shortDir)
 	return pages, err
 }
 
@@ -202,22 +207,25 @@ func listOrder(pages []*Page) []*Page {
 	return out
 }
 
-// numberHoge numbers hoge posts from the oldest. pages must be newest first.
-func numberHoge(pages []*Page) {
+// numberShort marks the short posts, those in the directory dir or tagged with
+// its name, and numbers them from the oldest. pages must be newest first.
+func numberShort(pages []*Page, dir string) {
 	n := 0
 	for i := len(pages) - 1; i >= 0; i-- {
-		if pages[i].IsHoge() {
+		p := pages[i]
+		p.short = p.Section == dir || slices.Contains(p.Tags, dir)
+		if p.short {
 			n++
-			pages[i].HogeNum = n
+			pages[i].Num = n
 		}
 	}
 }
 
-// postsIn returns the posts in the given section without hoge, newest first.
+// postsIn returns the posts in the given section without short posts, newest first.
 func postsIn(pages []*Page, section string) []*Page {
 	var out []*Page
 	for _, p := range pages {
-		if p.Section == section && !p.IsHoge() {
+		if p.Section == section && !p.short {
 			out = append(out, p)
 		}
 	}

@@ -245,21 +245,31 @@ configure, no `partial`, no `.Site.Pages`, no themes and no shortcode
 `{{< >}}` syntax. Directives are one line starting with `@`. In exchange there
 is almost nothing to learn.
 
+## Short posts
+
+Posts in `content/hoge/` are short posts apart from the diary: no page of
+their own, and not in the post list, the feed or the search. The folder, the
+title of the list and its length can be changed in `site.toml`:
+
+```toml
+[short]
+dir = "notes"       # content/notes/, /notes/, templates/notes.html (default "hoge")
+title = "Notes"     # <title> of the list (default: the folder name)
+per_page = 12
+```
+
+They are numbered from the oldest (`.Num`) and listed newest first, which needs
+a template named after the folder. The newest is `.Site.Latest`, and
+`{{ short "12" }}` returns number 12, for a directive template that embeds one.
+A post tagged with the folder name counts too. Directives are not interpreted
+inside short posts, because they are meant to be typed on a phone. The older
+names `.HogeNum`, `hoge` and `hoge_per_page` still work. Posting by email is
+described in [email-posting.md](email-posting.md).
+
 ## Features of the author's own site
 
 Not needed for an ordinary site, and left out of the starter. They are in the
 generator because [fumi.day](https://fumi.day) uses them.
-
-### Short posts ("hoge")
-
-Posts in `content/hoge/` (or tagged `hoge`) are short posts apart from the
-diary: no page of their own, and not in the post list, the feed or the search.
-They are numbered from the oldest (`.Page.HogeNum`), listed newest first on
-`/hoge/` with `hoge_per_page` per page (needs `templates/hoge.html`), and the
-newest is `.Site.Latest`. `@hoge 12` embeds hoge number 12 in a
-post, and directives are not interpreted inside hoge posts, because they are
-typed on a phone. Posting by email is described in
-[email-posting.md](email-posting.md).
 
 ### Other directives
 

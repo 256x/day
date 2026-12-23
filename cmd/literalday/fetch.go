@@ -120,7 +120,7 @@ func fetchAll(dir string) error {
 	if err != nil {
 		return err
 	}
-	pages, err := loadPages(dir)
+	pages, err := loadPages(dir, conf.Short.Dir)
 	if err != nil {
 		return err
 	}

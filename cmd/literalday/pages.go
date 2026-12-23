@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"html"
 	"maps"
 	"regexp"
 	"slices"
@@ -101,7 +102,7 @@ func (b *builder) archives() error {
 	terms := map[string][]*Page{}
 	for _, p := range b.pages {
 		for _, t := range slices.Concat(p.Tags, p.Series) {
-			if t != "hoge" && t != "" {
+			if t != b.site.Short.Dir && t != "" {
 				slug := strings.ReplaceAll(strings.ToLower(t), " ", "-")
 				terms[slug] = append(terms[slug], p)
 			}
@@ -173,38 +174,39 @@ func yearTable(months map[string]bool) []Year {
 	return table
 }
 
-// hasHoge reports whether the site has hoge posts and a template to list them.
-func (b *builder) hasHoge() bool {
-	return len(b.hoges) > 0 && b.layouts["hoge"] != nil
+// hasShort reports whether the site has short posts and a template to list them.
+func (b *builder) hasShort() bool {
+	return len(b.shorts) > 0 && b.layouts[b.site.Short.Dir] != nil
 }
 
-func (b *builder) hogePages() error {
-	if !b.hasHoge() {
+// shortPages writes the list of short posts, newest first.
+func (b *builder) shortPages() error {
+	if !b.hasShort() {
 		return nil
 	}
-	newest := slices.Clone(b.hoges)
+	newest := slices.Clone(b.shorts)
 	slices.Reverse(newest)
-	per := b.site.HogePerPage
+	dir, per := b.site.Short.Dir, b.site.Short.PerPage
 	total := max(1, (len(newest)+per-1)/per)
 	link := func(n int) string {
 		if n == 1 {
-			return "/hoge/"
+			return "/" + dir + "/"
 		}
-		return fmt.Sprintf("/hoge/page/%d/", n)
+		return fmt.Sprintf("/%s/page/%d/", dir, n)
 	}
 	for n := 1; n <= total; n++ {
-		v := View{Title: "過去ほげ", Pages: newest[min((n-1)*per, len(newest)):min(n*per, len(newest))]}
+		v := View{Title: b.site.Short.Title, Pages: newest[min((n-1)*per, len(newest)):min(n*per, len(newest))]}
 		if n < total {
 			v.Older = link(n + 1)
 		}
 		if n > 1 {
 			v.Newer = link(n - 1)
 		}
-		if err := b.html(link(n), "hoge", v); err != nil {
+		if err := b.html(link(n), dir, v); err != nil {
 			return err
 		}
 	}
-	return b.write("hoge/page/1/index.html", []byte(`<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/hoge/">`))
+	return b.write(dir+"/page/1/index.html", []byte(`<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/`+html.EscapeString(dir)+`/">`))
 }
 
 // capitalize upper-cases the first letter, for page titles made from a name.
@@ -224,5 +226,5 @@ func (b *builder) section(name string) []*Page {
 	return out
 }
 
-// posts returns the posts without hoge, newest first.
+// posts returns the posts without short posts, newest first.
 func (b *builder) posts() []*Page { return postsIn(b.pages, b.site.PostsDir) }

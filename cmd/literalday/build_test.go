@@ -482,3 +482,42 @@ func TestLocalLinks(t *testing.T) {
 		}
 	}
 }
+
+// [short] names the folder, address, template and title of the short posts.
+func TestShortPostsConfig(t *testing.T) {
+	post := func(date string) string { return "+++\ndate = \"" + date + "\"\n+++\n\ntext\n" }
+	files := map[string]string{
+		"site.toml":            "title = \"s\"\nbase_url = \"https://example.test\"\n[short]\ndir = \"notes\"\ntitle = \"Old notes\"\nper_page = 1\n",
+		"assets/css/style.css": "a { color: red; }",
+		"static/.keep":         "",
+		"content/posts/a.md":   post("2020-01-01"),
+		"content/notes/n1.md":  post("2020-02-01"),
+		"content/notes/n2.md":  post("2020-02-02"),
+		"templates/base.html":  `{{ .Title }}|{{ template "main" . }}`,
+	}
+	for name, body := range map[string]string{
+		"home":   `{{ with short "1" }}first={{ .Base }}{{ end }}`,
+		"single": ``,
+		"list":   ``,
+		"notes":  `{{ range .Pages }}#{{ .Num }}{{ end }}`,
+	} {
+		files["templates/"+name+".html"] = `{{ define "main" }}` + body + `{{ end }}`
+	}
+	dir := writeSite(t, files)
+	out := filepath.Join(dir, "public")
+	if err := build(dir, out, true, newFetchMemo()); err != nil {
+		t.Fatal(err)
+	}
+	for file, want := range map[string]string{
+		"notes/index.html":        "Old notes|#2",
+		"notes/page/2/index.html": "Old notes|#1",
+		"index.html":              "|first=n1",
+	} {
+		if got := read(t, filepath.Join(out, file)); got != want {
+			t.Errorf("%s = %q, want %q", file, got, want)
+		}
+	}
+	if got := read(t, filepath.Join(out, "sitemap.xml")); !strings.Contains(got, "/notes/</loc>") {
+		t.Error("sitemap lacks the list of short posts")
+	}
+}

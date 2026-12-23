@@ -29,7 +29,7 @@ type Site struct {
 	Year      int
 	CSS       string
 	Integrity string
-	Latest    *Page // newest hoge
+	Latest    *Page // newest short post
 }
 
 type Month struct {
@@ -62,7 +62,7 @@ type builder struct {
 	site       Site
 	pages      []*Page
 	byURL      map[string]*Page
-	hoges      []*Page // oldest first
+	shorts     []*Page // oldest first
 	layouts    map[string]*template.Template
 	shortcodes *template.Template
 	ogp        *jsonCache[OGP]
@@ -71,18 +71,13 @@ type builder struct {
 
 func (b *builder) funcs() template.FuncMap {
 	return template.FuncMap{
-		"version": version, // the generator's release, for a badge
-		"webcard": b.webcard,
-		"amzcard": amzcard,
-		"favicon": func(host string) string { return faviconPath(b.dir, host) },
-		"tweet":   func(s *Shortcode) Tweet { return b.tweets.lookup(s.Get("url")) },
-		"hoge": func(num string) *Page {
-			n, _ := strconv.Atoi(num)
-			if n >= 1 && n <= len(b.hoges) {
-				return b.hoges[n-1]
-			}
-			return nil
-		},
+		"version":  version, // the generator's release, for a badge
+		"webcard":  b.webcard,
+		"amzcard":  amzcard,
+		"favicon":  func(host string) string { return faviconPath(b.dir, host) },
+		"tweet":    func(s *Shortcode) Tweet { return b.tweets.lookup(s.Get("url")) },
+		"hoge":     func(num string) *Page { return b.shortPost(num) },
+		"short":    func(num string) *Page { return b.shortPost(num) },
 		"linkify":  linkify,
 		"base":     path.Base,
 		"dir":      path.Dir,
@@ -94,6 +89,15 @@ func (b *builder) funcs() template.FuncMap {
 			return template.HTMLAttr(`src="` + html.EscapeString(u) + `"`)
 		},
 	}
+}
+
+// shortPost returns short post number num, nil if there is none.
+func (b *builder) shortPost(num string) *Page {
+	n, _ := strconv.Atoi(num)
+	if n >= 1 && n <= len(b.shorts) {
+		return b.shorts[n-1]
+	}
+	return nil
 }
 
 // requiredLayouts must exist in templates/. The other layouts are used only
@@ -111,7 +115,7 @@ func (b *builder) loadTemplates() error {
 		}
 	}
 	b.layouts = map[string]*template.Template{}
-	for _, n := range []string{"home", "single", "list", "hoge", "archives", "search", "about"} {
+	for _, n := range []string{"home", "single", "list", b.site.Short.Dir, "archives", "search", "about"} {
 		if _, err := os.Stat(filepath.Join(root, n+".html")); errors.Is(err, fs.ErrNotExist) && !slices.Contains(requiredLayouts, n) {
 			continue
 		}
@@ -145,16 +149,16 @@ func (b *builder) renderPage(p *Page) error {
 	p.Plain = plain(c)
 	p.Subtitle = subtitle(c)
 	// Without an image of its own, a post is represented by its first @img
-	// (hoge posts show .Image next to the text, so they are left alone).
-	if p.Image == "" && !p.IsHoge() {
+	// (short posts show .Image next to the text, so they are left alone).
+	if p.Image == "" && !p.IsShort() {
 		p.Image = b.firstImage(p)
 	}
 	return nil
 }
 
-// renderContent converts hoge posts first because other posts can embed them.
+// renderContent converts short posts first because other posts can embed them.
 func (b *builder) renderContent() error {
-	for _, p := range b.hoges {
+	for _, p := range b.shorts {
 		if err := b.renderPage(p); err != nil {
 			return err
 		}
@@ -164,7 +168,7 @@ func (b *builder) renderContent() error {
 	var first error
 	sem := make(chan struct{}, runtime.NumCPU()*2)
 	for _, p := range b.pages {
-		if p.IsHoge() {
+		if p.IsShort() {
 			continue
 		}
 		wg.Add(1)
@@ -254,18 +258,18 @@ func newBuilder(dir, out string, memo *fetchMemo) (*builder, error) {
 	}
 	b := &builder{dir: dir, out: filepath.Clean(out), byURL: map[string]*Page{}}
 	b.site = Site{Config: conf, Year: time.Now().In(conf.Loc).Year()}
-	if b.pages, err = loadPages(dir); err != nil {
+	if b.pages, err = loadPages(dir, conf.Short.Dir); err != nil {
 		return nil, err
 	}
 	for _, p := range b.pages {
 		b.byURL[p.URL] = p
-		if p.IsHoge() {
-			b.hoges = append(b.hoges, p)
+		if p.IsShort() {
+			b.shorts = append(b.shorts, p)
 		}
 	}
-	slices.Reverse(b.hoges)
-	if n := len(b.hoges); n > 0 {
-		b.site.Latest = b.hoges[n-1]
+	slices.Reverse(b.shorts)
+	if n := len(b.shorts); n > 0 {
+		b.site.Latest = b.shorts[n-1]
 	}
 	web := newFetcher(dir)
 	if b.ogp, err = newOGPCache(web, memo); err != nil {
@@ -339,7 +343,7 @@ func (b *builder) writeAll(dir string, withStatic bool) error {
 			return err
 		}
 	}
-	for _, step := range []func() error{b.stylesheet, b.renderContent, b.singles, b.home, b.fixed, b.archives, b.hogePages, b.feeds} {
+	for _, step := range []func() error{b.stylesheet, b.renderContent, b.singles, b.home, b.fixed, b.archives, b.shortPages, b.feeds} {
 		if err := step(); err != nil {
 			return err
 		}

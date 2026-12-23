@@ -21,8 +21,8 @@ func TestFrontMatterAndOrder(t *testing.T) {
 		pages = append(pages, p)
 	}
 	sortPages(pages)
-	numberHoge(pages)
-	if pages[0].Base != "c" || pages[1].HogeNum != 2 || pages[2].HogeNum != 1 {
+	numberShort(pages, "hoge")
+	if pages[0].Base != "c" || pages[1].Num != 2 || pages[2].Num != 1 {
 		t.Errorf("order/numbering: %+v %+v %+v", *pages[0], *pages[1], *pages[2])
 	}
 	if d := postsIn(pages, "of"); len(d) != 1 || d[0].Base != "c" {
@@ -61,7 +61,7 @@ func TestDirectives(t *testing.T) {
 	if !strings.Contains(out, "@img literal") || !strings.Contains(out, `<h3 id="見出し">`) {
 		t.Error(out)
 	}
-	hoge := &Page{Raw: "@someone hello", Tags: []string{"hoge"}}
+	hoge := &Page{Raw: "@someone hello", short: true}
 	if out, err := renderMarkdown(hoge, nil); err != nil || !strings.Contains(out, "@someone") {
 		t.Error(out, err)
 	}
