@@ -16,9 +16,9 @@
 
 サイトのリポジトリを push すると、ホストが1つのコマンドを実行する。Cloudflare Pages はこの方法で動く(fumi.day もこれ)。Netlify や GitHub Pages(Actions 経由)なども、必要なのは Go と1つのコマンドだけなので同じように動くはずだが、試したのは Cloudflare Pages だけ。
 
-### サイトのリポジトリで版を固定する
+### サイトのリポジトリでバージョンを固定する
 
-ホストがテストしたのと同じ版でビルドするように、サイトのリポジトリに版を記録しておく(最初に1回だけ)。
+ホストがテストしたのと同じバージョンでビルドするように、サイトのリポジトリにバージョンを記録しておく(最初に1回だけ)。
 
 ```
 go mod init github.com/you/site
@@ -31,9 +31,9 @@ go get -tool github.com/256x/day/cmd/literalday@latest
 go tool literalday build
 ```
 
-出力ディレクトリは `public`。更新するときは、`go get -tool` の行をもう一度実行する。`go tool literalday version` で、使っているリリースが分かる。
+出力ディレクトリは `public`。更新するときは `go get -tool` の行をもう一度実行する。`go tool literalday version` で、使っているリリースが分かる。
 
-ホストには Go が必要。`go.mod` の `tool` 行は Go 1.24 からの機能で、Literal Day 自体も Go 1.26 を必要とする(依存ライブラリの1つが要求するため)。そのため `go get -tool` を実行すると、サイトの `go` 行もその版に上がる。古い Go でも必要なツールチェーンは自動で取得されるが、ホストでは版を指定するほうが簡単。Cloudflare Pages なら、環境変数 `GO_VERSION` を設定する(たとえば `1.26.0` 以上)。ほかのホストにも同様の設定がある。
+ホストには Go が必要。`go.mod` の `tool` 行は Go 1.24 からの機能で、Literal Day 自体も Go 1.26 を必要とする(依存ライブラリの1つが要求するため)。そのため `go get -tool` を実行すると、サイトの `go` 行もそのバージョンに上がる。古い Go でも必要なツールチェーンは自動で取得されるが、ホストではバージョンを指定するほうが簡単。Cloudflare Pages なら、環境変数 `GO_VERSION` を設定する(たとえば `1.26.0` 以上)。ほかのホストにも同様の設定がある。
 
 ## サイトの構成
 
@@ -48,7 +48,7 @@ static/                  そのままコピー
 data/ogp.json            リンクカードのキャッシュ
 ```
 
-記事は `content/posts/` に置く。別の名前にするには、`site.toml` に `posts_dir = "journal"` のように指定する。アドレスもそれに合わせて変わる。最新の記事がホームページになり、`/posts/` が全記事の一覧、`/archive/202601/` が月ごとの一覧になる。月は記事の日付から決まるので、タグ付けは要らない。
+記事は `content/posts/` に置く。別の名前にするには `site.toml` に `posts_dir = "journal"` のように指定する。アドレスもそれに合わせて変わる。最新の記事がホームページになり、`/posts/` が全記事の一覧、`/archive/202601/` が月ごとの一覧になる。月は記事の日付から決まるので、タグ付けは要らない。
 
 ### front matter
 
@@ -59,7 +59,7 @@ date: 2026-01-01
 ---
 ```
 
-TOML(`+++`)でも書ける。キーは `title`、`date`、`layout`、`image`、`url`(アドレスの上書き)、`draft`。未来の日付の記事は、その日まで公開されない。
+TOML(`+++`)でも書ける。キーは `title`、`date`、`layout`、`image`、`url`(アドレスの上書き)、`draft`。未来の日付の記事はその日まで公開されない。
 
 ### サブタイトル
 
@@ -67,11 +67,11 @@ TOML(`+++`)でも書ける。キーは `title`、`date`、`layout`、`image`、`
 
 ## 言語とタイムゾーン
 
-`site.toml` の `lang`(既定は `en`)でサイトの言語(フィードと `.Site.Lang`)、`timezone`(既定は `UTC`。`Asia/Tokyo` のような名前)でフッタの年とフィードの時刻を決める
+`site.toml` の `lang`(既定は `en`)でサイトの言語(フィードと `.Site.Lang`)、`timezone`(既定は `UTC`。`Asia/Tokyo` のような名前)でフッタの年とフィードの時刻を決める。
 
 ## 自分のものにする
 
-雛形は、ごくシンプルにしてある。何かを変えたい時に、どのファイルを編集すればいいかは以下の通り。
+雛形はごくシンプルにしてある。何かを変えたい時に、どのファイルを編集すればいいかは以下の通り。
 
 | 変えたいもの | 編集するもの |
 |---|---|
@@ -123,17 +123,17 @@ icon = "fa-regular fa-calendar"   # 省略可
 
 `@card URL` は、そのページ自身の OGP タグから作られる。`@card URL タイトル` でタイトルを上書きでき、`@card URL 画像のURL タイトル` で画像も指定できる。
 
-キャッシュに無いページは、ビルド中に取得する。ビルドのたびにネットワークへ接続したくなければ、一度キャッシュしておく。
+キャッシュに無いページはビルド中に取得する。ビルドのたびにネットワークへ接続したくなければ、一度キャッシュしておく。
 
 ```
 literalday fetch        # 新しい URL を data/ogp.json に追加
 ```
 
-`data/ogp.json` はコミットしておく。キャッシュ済みのカードは、ネットワーク無しでそのまま使われる。取得したくない URL は、このファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクは、ローカルの記事から取得する。
+`data/ogp.json` はコミットしておく。キャッシュ済みのカードはネットワーク無しでそのまま使われる。取得したくない URL はこのファイルに `"https://…": {}` と書いておく。自分のサイト(`base_url`)へのリンクはローカルの記事から取得する。
 
-`@twitter` と `@x` は、ウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`literalday fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
+`@twitter` と `@x` はウィジェットのスクリプト無しで表示できる。テンプレート関数 `tweet` が、投稿の名前・ID・本文・日付・リンク(`.Name`、`.Handle`、`.Text`、`.Date`、`.Link`)を返す。X の oEmbed から読み取り、`literalday fetch` が `data/tweets.json` にキャッシュする。画像・いいね数・返信は含まれない。`.Text` が空なら投稿を読めなかったので、テンプレートでウィジェットに戻せる。
 
-`literalday fetch` は、カードのサイトのアイコンも `static/favicons/<ホスト>.<拡張子>` に保存する。ページが他のサイトにアイコンを取りに行くことはない。テンプレート関数 `favicon` は、ホストを受け取ってアイコンの URL を返す。見つからなければ空文字列。`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`。フォルダごとコミットする。
+`literalday fetch` はカードのサイトのアイコンも `static/favicons/<ホスト>.<拡張子>` に保存する。ページが他のサイトにアイコンを取りに行くことはない。テンプレート関数 `favicon` はホストを受け取ってアイコンの URL を返す。見つからなければ空文字列。`{{ with favicon .Host }}<img src="{{ . }}">{{ end }}`。フォルダごとコミットする。
 
 ### 自分の@記法を作る
 
@@ -143,11 +143,11 @@ literalday fetch        # 新しい URL を data/ogp.json に追加
 <p>Hello, {{ .Get 0 }}!</p>
 ```
 
-記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Rest 1` は、最初の語より後ろの全部。名前でも取れる。`.Get "url"`(`"src"` も同じ)は最初の語、`"title"` はその後ろ、`"text"` は行全体。2語目以降の `loop` のような語は、`.Get "loop"` で有無が分かる。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、Literal Day の版を表示するバッジ)が入っている。
+記事に `@hello world` と書く。`.Get 0`、`.Get 1` … は、名前の後ろに空白で区切って書いた語。`.Rest 1` は、最初の語より後ろの全部。名前でも取れる。`.Get "url"`(`"src"` も同じ)は最初の語、`"title"` はその後ろ、`"text"` は行全体。2語目以降の `loop` のような語は `.Get "loop"` で有無が分かる。`.Page` は、いま表示している記事。雛形の about ページに、例として `@ldbadge`(`version` 関数で、Literal Day のバージョンを表示するバッジ)が入っている。
 
 ### ブックマークレット
 
-次の1行を、ブックマークのアドレスとして保存する。ページを開いて押すと、そのページ用の行(YouTube、Spotify、X は `@youtube`、`@spotify`、`@x`、その他は `@card`)がコピーされるので、記事に貼る。
+次の1行をブックマークのアドレスとして保存する。ページを開いて押すと、そのページ用の行(YouTube、Spotify、X は `@youtube`、`@spotify`、`@x`、その他は `@card`)がコピーされるので、記事に貼る。
 
 ```
 javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=l.pathname;const n=h==='youtu.be'||h==='youtube.com'&&/^\/(watch|shorts\/|live\/)/.test(p)?'youtube':h==='open.spotify.com'&&/\/(track|album|playlist|artist|episode|show)\//.test(p)?'spotify':/^(x|twitter)\.com$/.test(h)&&/\/status\//.test(p)?'x':'card';const s='@'+n+' '+l.href;navigator.clipboard.writeText(s).catch(()=>prompt('copy',s))})()
@@ -163,7 +163,7 @@ javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=
 
 **レイアウト**: `home`、`single`、`list` は必須。固定ページは front matter の `layout:` で別のレイアウトを選べる(`content/search.md` や `content/archives.md` がそうしている)。`archives` は `.Years`(年×月の表)を受け取る。
 
-**データ**(`.`):
+**データ**(`.`)
 
 | | |
 |---|---|
@@ -178,7 +178,7 @@ javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=
 
 **関数**: `abs`(ルート相対 URL を絶対 URL に)、`truncate N s`、`base`、`dir`、`linkify`、`num`、`srcattr`(非 ASCII の URL を読める形のまま保つ `src` 属性)、`version`(ジェネレータのリリース。`v0.3.1` など。ソースからのビルドなら `dev`)、リンクカード用の `webcard`、`@twitter` と `@x` 用の `tweet`。
 
-雛形のテンプレートが、いちばん短い動く例。
+雛形のテンプレートがいちばん短い動く例。
 
 ## Hugo との違い
 
@@ -186,7 +186,7 @@ javascript:(()=>{const l=location,h=l.hostname.replace(/^(www|m|music)\./,''),p=
 
 ## 短い投稿
 
-`content/hoge/` にある記事は、日記とは別の短い投稿になる。専用のページは無く、記事の一覧にも、フィードにも、検索にも出ない。フォルダ名、一覧のタイトル、1ページの件数は `site.toml` で変えられる。
+`content/hoge/` にある記事は日記とは別の短い投稿になる。専用のページは無く、記事の一覧にも、フィードにも、検索にも出ない。フォルダ名、一覧のタイトル、1ページの件数は `site.toml` で変えられる。
 
 ```toml
 [short]
@@ -195,7 +195,7 @@ title = "メモ"      # 一覧の <title>(省略時はフォルダ名)
 per_page = 12
 ```
 
-古い順に番号が振られ(`.Num`)、新しい順に一覧になる。一覧には、フォルダと同じ名前のテンプレートが必要。最新のものが `.Site.Latest`。`{{ short "12" }}` は12番を返すので、埋め込み用の@記法のテンプレートで使う。フォルダ名のタグが付いた記事も、短い投稿になる。短い投稿の中では、@記法は解釈されない(スマホで打つ想定のため)。旧名の `.HogeNum`、`hoge`、`hoge_per_page` も使える。メールでの投稿のしかたは、[email-posting.md](email-posting.md)(英語)。
+古い順に番号が振られ(`.Num`)、新しい順に一覧になる。一覧にはフォルダと同じ名前のテンプレートが必要。最新のものが `.Site.Latest`。`{{ short "12" }}` は12番を返すので、埋め込み用の@記法のテンプレートで使う。フォルダ名のタグが付いた記事も短い投稿になる。短い投稿の中では、@記法は解釈されない(スマホで打つ想定のため)。旧名の `.HogeNum`、`hoge`、`hoge_per_page` も使える。メールでの投稿のしかたは、[email-posting.md](email-posting.md)(英語)。
 
 そのフォルダに Markdown ファイルを置ける手段なら、何からでも投稿できる。コマンドラインや Android アプリから投稿したい場合は、GitHub の Issue で連絡を。
 
@@ -205,4 +205,4 @@ per_page = 12
 
 ### そのほかの@記法
 
-`@amazon URL [画像] タイトル | 著者`(Amazon のページのカード)、`@mixi2`、`@tiktok`、`@twitter`(`@x` と同じ)、`@video SRC [autoplay] [loop]`、`@message [入力欄の文言]`。それぞれ、同じ名前のテンプレートが `templates/shortcodes/` に必要。`@message` は入力欄の文言を渡すだけで、フォームと受け口はサイトの側にある。
+`@amazon URL [画像] タイトル | 著者`(Amazon のページのカード)、`@mixi2`、`@tiktok`、`@twitter`(`@x` と同じ)、`@video SRC [autoplay] [loop]`、`@message [入力欄の文言]`。それぞれ、同じ名前のテンプレートが `templates/shortcodes/` に必要。`@message` は入力欄の文言を渡すだけで、フォームと、送信を受け取る処理はサイトの側にある。
