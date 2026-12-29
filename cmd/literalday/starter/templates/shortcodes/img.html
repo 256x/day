@@ -1,1 +1,1 @@
-<p><img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" loading="lazy"></p>
+<p><img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}"{{ with .Get "width" }} width="{{ . }}"{{ end }}{{ with .Get "height" }} height="{{ . }}"{{ end }} loading="lazy"></p>

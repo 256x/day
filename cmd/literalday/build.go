@@ -133,11 +133,26 @@ func (b *builder) shortcode(s *Shortcode) (string, error) {
 	if t == nil {
 		return "", fmt.Errorf("%s: unknown directive @%s (no templates/shortcodes/%s.html)", s.Page.Path, s.Name, s.Name)
 	}
+	if s.Name == "img" {
+		b.addImageSize(s)
+	}
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, s); err != nil {
 		return "", fmt.Errorf("%s: @%s: %w", s.Page.Path, s.Name, err)
 	}
 	return strings.TrimSpace(buf.String()) + "\n", nil
+}
+
+// addImageSize tells @img the dimensions of a picture under static/, so that
+// the browser can reserve its place before it arrives.
+func (b *builder) addImageSize(s *Shortcode) {
+	src := s.named["src"]
+	if !strings.HasPrefix(src, "/") || strings.HasPrefix(src, "//") {
+		return
+	}
+	if w, h, ok := imageSize(filepath.Join(b.dir, "static", filepath.FromSlash(src))); ok {
+		s.named["width"], s.named["height"] = strconv.Itoa(w), strconv.Itoa(h)
+	}
 }
 
 func (b *builder) renderPage(p *Page) error {

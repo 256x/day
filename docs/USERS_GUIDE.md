@@ -164,6 +164,8 @@ literalday fetch        # adds new URLs to data/ogp.json
 ```
 
 Commit `data/ogp.json`. Cached cards are used as they are, with no network.
+A card image over 100 KB is saved as a small copy under `static/ogp/`; commit
+that too.
 To keep a URL from ever being fetched, put `"https://…": {}` in the file.
 Links to your own site (`base_url`) are read from the local posts.
 

@@ -71,6 +71,9 @@ func newOGPCache(web *fetcher, memo *fetchMemo) (*jsonCache[OGP], error) {
 		},
 		onStore: func(o *OGP) {
 			if !strings.HasPrefix(o.Image, "http://") {
+				if strings.HasPrefix(o.Image, "https://") {
+					o.Image = web.shrink(o.Image)
+				}
 				return
 			}
 			local, err := web.localize(o.Image)

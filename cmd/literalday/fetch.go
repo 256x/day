@@ -1,15 +1,12 @@
 package main
 
 import (
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
-	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -77,12 +74,10 @@ func (f *fetcher) localize(img string) (string, error) {
 	if ext == "" {
 		ext = "." + strings.TrimPrefix(strings.Split(ctype, ";")[0], "image/")
 	}
-	sum := sha256.Sum256(b)
-	name := fmt.Sprintf("%x", sum[:8]) + ext
-	if err := os.MkdirAll(filepath.Join(f.dir, "static", "ogp"), 0o755); err != nil {
-		return "", err
+	if small, ok := thumbnail(b); ok {
+		return f.saveOGP(small, ".jpg")
 	}
-	return "/ogp/" + name, os.WriteFile(filepath.Join(f.dir, "static", "ogp", name), b, 0o644)
+	return f.saveOGP(b, ext)
 }
 
 // parallel runs the jobs, a few at a time, and waits for all of them.
